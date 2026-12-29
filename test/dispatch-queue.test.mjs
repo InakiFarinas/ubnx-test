@@ -61,10 +61,10 @@ test('dailyLimit is per workspace and UTC day; failures do not consume quota', a
 
   await q.processDue(day1);
   assert.deepEqual(published, ['w1:ok-1', 'w2:ok-2']);
+  assert.equal(q.list().find(j => j.requestId === 'fail-once').status, 'queued');
 
-  q.enqueue({ workspaceId: 'w1', requestId: 'ok-3', destination: 'a', scheduledAt: day2 });
   await q.processDue(day2);
-  assert.ok(published.includes('w1:ok-3'));
+  assert.deepEqual(published, ['w1:ok-1', 'w2:ok-2', 'w1:fail-once']);
 });
 
 test('retries up to 3 attempts, clears lastError on success, blocks cancel while sending', async () => {
