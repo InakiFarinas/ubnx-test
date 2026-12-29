@@ -81,6 +81,7 @@ export function createQueue({ dailyLimit, publish }) {
         job.sentAt = now;
         job.lastError = null;
       } catch (error) {
+        reservedPerWorkspace.set(job.workspaceId, reserved);
         job.lastError = error instanceof Error ? error.message : String(error);
         job.status = job.attempts >= MAX_ATTEMPTS ? 'failed' : 'queued';
       }
